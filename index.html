@@ -1,11 +1,85 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunstar Enterprise - Cloud Sales</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f4f6;padding:12px}
+.header{background:#111827;color:#facc15;padding:16px;border-radius:12px;text-align:center}
+.header h1{margin:0;font-size:22px}
+.header p{margin:4px 0 0;color:#fff;font-size:13px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card h2{margin:0 0 10px;font-size:16px}
+label{font-size:13px;font-weight:bold;display:block;margin-top:10px}
+input,select{width:100%;padding:12px;margin-top:5px;border:1px solid #d1d5db;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:12px}
+.btn-green{background:#16a34a;color:#fff}
+.btn-dark{background:#facc15;color:#111}
+.btn-red{background:#dc2626;color:#fff;width:auto;padding:7px 10px;font-size:13px;margin-top:0}
+.btn-yellow{background:#facc15;color:#111}
+.btn-small{background:#111827;color:#fff;width:auto;padding:7px 10px;font-size:13px;margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e5e7eb;gap:8px}
+.row:last-child{border:none}
+.total{background:#fef9c3;padding:12px;border-radius:8px;text-align:center;font-size:16px;font-weight:bold;margin-top:10px}
+.small{font-size:12px;color:#6b7280}
+.flex{display:flex;gap:8px}
+.flex>*{flex:1}
+.stock-low{color:#dc2626;font-weight:bold}
+.stock-ok{color:#16a34a;font-weight:bold}
+#status{text-align:center;font-size:13px;margin-top:8px;color:#16a34a;font-weight:bold}
+</style>
+</head>
+<body>
 
-// Your web app's Firebase configuration
+<div class="header">
+<h1>☀️ SUNSTAR ENTERPRISE</h1>
+<p id="todayDate"></p>
+<p>Cloud Sales — All Phones Same Data</p>
+<div id="status">Connecting to cloud...</div>
+</div>
+
+<div class="card">
+<h2>➕ Sell Item Today</h2>
+<label>Select Item</label>
+<select id="saleItem"></select>
+<p class="small" id="stockInfo"></p>
+<label>Quantity to Sell</label>
+<input type="number" id="saleQty" value="1" min="1">
+<label>Price (GH₵)</label>
+<input type="number" id="salePrice">
+<label>Discount %</label>
+<input type="number" id="saleDiscount" value="0" min="0" max="100">
+<button class="btn-green" onclick="addSale()">✅ Add to Today's Sales</button>
+<div class="total" id="liveTotal">Total: GH₵ 0.00</div>
+</div>
+
+<div class="card">
+<h2>🧾 Today's Sales <span id="count"></span></h2>
+<div id="salesList"></div>
+<div class="total" id="grandTotal">Today Total: GH₵ 0.00</div>
+<button class="btn-yellow" onclick="shareWhatsApp()">📲 Send to WhatsApp</button>
+<button class="btn-dark" onclick="clearToday()">🗑️ Clear Today's Sales</button>
+</div>
+
+<div class="card">
+<h2>📦 Items, Price & Remaining Quantity</h2>
+<label>Item Name</label>
+<input id="itemName" placeholder="e.g. Rice 5kg">
+<div class="flex">
+<div><label>Price (GH₵)</label><input id="itemPrice" type="number" placeholder="85"></div>
+<div><label>Quantity in House</label><input id="itemStock" type="number" placeholder="20"></div>
+</div>
+<button class="btn-dark" onclick="addItem()">💾 Save Item</button>
+<div id="itemsList" style="margin-top:10px"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
 const firebaseConfig = {
-  apiKey: "AIzaSyDVyzNYTRgjC7ELMMl65jjL2m0YO23sHAI",
+  apiKey: "AIzaSyDVyzNYTRgjC7ELMML65jL2m0Y023sHAI",
   authDomain: "sunstar-enterprise.firebaseapp.com",
   projectId: "sunstar-enterprise",
   storageBucket: "sunstar-enterprise.firebasestorage.app",
@@ -13,5 +87,149 @@ const firebaseConfig = {
   appId: "1:388888812138:web:2758a4622e5df5bddc0813"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const today = new Date().toISOString().slice(0,10);
+
+let items = [];
+let sales = [];
+
+document.getElementById('todayDate').innerText = new Date().toDateString();
+
+db.collection('items').onSnapshot(snap=>{
+  items = [];
+  snap.forEach(d=> items.push({id:d.id, ...d.data()}));
+  document.getElementById('status').innerText = '✅ Connected to Cloud - All phones synced';
+  renderItems();
+});
+db.collection('sales').where('date','==',today).onSnapshot(snap=>{
+  sales = [];
+  snap.forEach(d=> sales.push({id:d.id, ...d.data()}));
+  sales.sort((a,b)=>a.createdAt-b.createdAt);
+  renderSales();
+});
+
+function renderItems(){
+  const sel = document.getElementById('saleItem');
+  const cur = sel.value;
+  sel.innerHTML = items.length ? '' : '<option value="">-- Add item below first --</option>';
+  items.forEach((it,i)=>{
+    const txt = it.stock<=0 ? 'FINISHED' : it.stock+' left';
+    sel.innerHTML += `<option value="${it.id}">${it.name} - GH₵ ${Number(it.price).toFixed(2)} (${txt})</option>`;
+  });
+  if(cur) sel.value = cur;
+  const list = document.getElementById('itemsList');
+  list.innerHTML = items.length ? '' : '<p class="small">No item saved yet.</p>';
+  items.forEach(it=>{
+    const cls = it.stock<=5 ? 'stock-low' : 'stock-ok';
+    list.innerHTML += `<div class="row"><div><b>${it.name}</b><br><span class="small">GH₵ ${Number(it.price).toFixed(2)} • <span class="${cls}">${it.stock} left in house</span></span></div><div style="display:flex;gap:6px"><button class="btn-small" onclick="restock('${it.id}')">+ Restock</button><button class="btn-red" onclick="deleteItem('${it.id}')">Delete</button></div></div>`;
+  });
+  updatePrice();
+}
+function getItem(id){ return items.find(i=>i.id===id); }
+function updatePrice(){
+  const id = document.getElementById('saleItem').value;
+  const it = getItem(id);
+  const info = document.getElementById('stockInfo');
+  if(it){
+    document.getElementById('salePrice').value = it.price;
+    info.innerHTML = it.stock<=0 ? '<span class="stock-low">This item finish for house!</span>' : `Remaining in house: <b>${it.stock}</b>`;
+  } else info.innerText='';
+  calcLive();
+}
+function calcLive(){
+  const qty = Number(document.getElementById('saleQty').value||0);
+  const price = Number(document.getElementById('salePrice').value||0);
+  const disc = Number(document.getElementById('saleDiscount').value||0);
+  const sub = qty*price;
+  const discAmt = sub*disc/100;
+  const total = sub-discAmt;
+  document.getElementById('liveTotal').innerHTML = disc>0 ?
+    `Subtotal: GH₵ ${sub.toFixed(2)}<br>Discount ${disc}%: -GH₵ ${discAmt.toFixed(2)}<br>Total: GH₵ ${total.toFixed(2)}` :
+    `Total: GH₵ ${total.toFixed(2)}`;
+}
+document.getElementById('saleItem').addEventListener('change', updatePrice);
+document.getElementById('saleQty').addEventListener('input', calcLive);
+document.getElementById('salePrice').addEventListener('input', calcLive);
+document.getElementById('saleDiscount').addEventListener('input', calcLive);
+
+async function addItem(){
+  const name = document.getElementById('itemName').value.trim();
+  const price = document.getElementById('itemPrice').value;
+  const stock = document.getElementById('itemStock').value;
+  if(!name||!price||stock===''){ alert('Put name, price and quantity'); return; }
+  await db.collection('items').add({name, price:Number(price), stock:Number(stock)});
+  document.getElementById('itemName').value='';
+  document.getElementById('itemPrice').value='';
+  document.getElementById('itemStock').value='';
+  alert('Saved to cloud! ✅ E go show for all phones');
+}
+async function deleteItem(id){ if(confirm('Delete this item?')) await db.collection('items').doc(id).delete(); }
+async function restock(id){
+  const it = getItem(id);
+  const add = prompt(`How many ${it.name} you bring?`, '10');
+  if(add===null) return;
+  const n = Number(add);
+  if(n>0) await db.collection('items').doc(id).update({stock: it.stock+n});
+}
+
+async function addSale(){
+  const id = document.getElementById('saleItem').value;
+  const it = getItem(id);
+  if(!id){ alert('Select item first'); return; }
+  if(!it){ alert('Select item first'); return; }
+  const qty = Number(document.getElementById('saleQty').value||1);
+  const price = Number(document.getElementById('salePrice').value||0);
+  const disc = Number(document.getElementById('saleDiscount').value||0);
+  if(qty<1||price<=0){ alert('Put correct quantity and price'); return; }
+  if(it.stock < qty){ alert(`Only ${it.stock} left for house!`); return; }
+  const sub = qty*price;
+  const discAmt = sub*disc/100;
+  const total = sub-discAmt;
+  await db.collection('items').doc(id).update({stock: it.stock-qty});
+  await db.collection('sales').add({
+    name: it.name, qty, price, discount:disc, discAmt, total,
+    date: today, time: new Date().toLocaleTimeString(), createdAt: Date.now(), itemId:id
+  });
+  document.getElementById('saleQty').value=1;
+  document.getElementById('saleDiscount').value=0;
+  calcLive();
+  alert('Added! Stock don minus for all phones ✅');
+}
+
+function renderSales(){
+  const list = document.getElementById('salesList');
+  let total=0;
+  list.innerHTML = sales.length ? '' : '<p class="small">No sales today yet.</p>';
+  sales.forEach(s=>{
+    total+=s.total;
+    const d = s.discount>0 ? `<br><span class="small">Discount ${s.discount}% (-GH₵ ${s.discAmt.toFixed(2)})</span>`:'';
+    list.innerHTML += `<div class="row"><div><b>${s.name}</b> x${s.qty}${d}<br><span class="small">${s.time} • GH₵ ${Number(s.price).toFixed(2)} each</span></div><div style="text-align:right"><b>GH₵ ${Number(s.total).toFixed(2)}</b><br><button class="btn-red" onclick="deleteSale('${s.id}')">Remove</button></div></div>`;
+  });
+  document.getElementById('grandTotal').innerText = 'Today Total: GH₵ '+total.toFixed(2);
+  document.getElementById('count').innerText = sales.length ? `(${sales.length})`:'';
+}
+async function deleteSale(id){
+  if(!confirm('Remove? Stock go return')) return;
+  const s = sales.find(x=>x.id===id);
+  if(s && s.itemId){
+    const it = getItem(s.itemId);
+    if(it) await db.collection('items').doc(s.itemId).update({stock: it.stock+s.qty});
+  }
+  await db.collection('sales').doc(id).delete();
+}
+async function clearToday(){
+  if(!confirm('Clear all today sales?')) return;
+  for(let s of sales) await db.collection('sales').doc(s.id).delete();
+}
+function shareWhatsApp(){
+  let total=0;
+  let msg = `☀️ SUNSTAR ENTERPRISE - TODAY'S SALES (${new Date().toDateString()})\n\n`;
+  sales.forEach((s,i)=>{ total+=s.total; msg+=`${i+1}. ${s.name} x${s.qty} - GH₵ ${Number(s.total).toFixed(2)}${s.discount>0?` (discount ${s.discount}%)`:''}\n`; });
+  msg+=`\nTOTAL: GH₵ ${total.toFixed(2)}\n\nRemaining in house:\n`;
+  items.forEach(it=>{ msg+=`- ${it.name}: ${it.stock} left\n`; });
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+</script>
+</body>
+</html>
