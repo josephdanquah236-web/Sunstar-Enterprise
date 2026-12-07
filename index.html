@@ -166,22 +166,7 @@ function render(){
 
   document.getElementById('low').innerHTML=items.filter(i=>i.qty<=5).map(i=>`<div>${i.name} - ${i.qty} left</div>`).join('')||"No low stock";
 
- document.getElementById('saleList').innerHTML = sales.length ? sales.map(s=>`<div class="row"><div><b>${s.name}</b> x${s.qty}<br><small>${s.customer} | ${new Date(s.date).toLocaleString()}</small></div><div>GH₵ ${s.total} <button class="del" onclick="editSale('${s.id}',${s.qty},${s.total})">✏️ Edit</button> <button class="del" onclick="deleteSale('${s.id}')">🗑️ Delete</button></div></div>`).join("") : "No sales yet";
-    function deleteSale(id){
-  if(confirm('Delete this sale?')){
-    db.collection("sales").doc(id).delete().then(()=>alert('Deleted! ✅'));
-  }
-}
-function editSale(id, qty, total){
-  let price = total / qty;
-  let newQty = prompt("Enter new quantity:", qty);
-  if(newQty === null) return;
-  newQty = parseInt(newQty);
-  if(isNaN(newQty) || newQty <= 0){ alert("Put correct quantity"); return; }
-  let newTotal = newQty * price;
-  db.collection("sales").doc(id).update({qty:newQty, total:newTotal}).then(()=>alert('Updated! ✅'));
-}
-
-</script>
-</body>
-</html>
+ document.getElementById('saleList').innerHTML = sales.length ? sales.map(s=>`<div class="row"><div><b>${s.name}</b> x${s.qty}<br><small>${s.customer} | ${new Date(s.date).toLocaleString()}</small></div><div>GH₵ ${s.total} <button
+ }
+ }
+ </script>
