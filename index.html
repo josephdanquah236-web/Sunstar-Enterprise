@@ -152,7 +152,18 @@ function filterSell(){
   }).then(()=>{ alert("Sale recorded! GH₵ "+total); document.getElementById('cust').value=""; });
 }
 
-function render(){
+function deleteSale(id){
+  const s = sales.find(x=>x.id===id);
+  if(!s) return;
+  db.collection('sales').doc(id).delete().then(()=>{
+    if(s.itemId){
+      db.collection('items').doc(s.itemId).update({
+        qty: firebase.firestore.FieldValue.increment(s.qty)
+      });
+    }
+  });
+}
+  function render(){
   document.getElementById('dItems').innerText=items.length;
   document.getElementById('dSold').innerText=sales.reduce((a,s)=>a+s.qty,0);
   document.getElementById('dSales').innerText="GH₵ "+sales.reduce((a,s)=>a+s.total,0).toFixed(2);
