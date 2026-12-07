@@ -177,7 +177,7 @@ function deleteSale(id){
 
   document.getElementById('low').innerHTML=items.filter(i=>i.qty<=5).map(i=>`<div>${i.name} - ${i.qty} left</div>`).join('')||"No low stock";
 
-document.getElementById('saleList').innerHTML = sales.length ? sales.map(s=>'<div class="row"><div><b>'+s.name+'</b> x'+s.qty+'<br><small>'+s.customer+' | '+new Date(s.date).toLocaleString()+'</small></div><div>GH₵ '+s.total+' <button onclick="deleteSale('"+s.id+"')">Delete</button></div></div>').join("") : "No sales yet";
+document.getElementById('saleList').innerHTML = sales.length ? sales.map(s=>'<div class="row"><div><b>'+s.name+'</b> x'+s.qty+'<br><small>'+s.customer+' | '+new Date(s.date).toLocaleString()+'</small></div><div>GH₵ '+s.total+' <button onclick="deleteSale(\''+s.id+'\')">Delete</button></div></div>').join("") : "No sales yet";
  
  }
  
