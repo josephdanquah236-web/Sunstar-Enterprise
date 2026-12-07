@@ -168,6 +168,10 @@ function render(){
 
   document.getElementById('saleList').innerHTML=sales.length?sales.map(s=>`
     <div class="row"><div><b>${s.name}</b> x${s.qty}<br><small>${s.customer} | ${new Date(s.date).toLocaleString()}</small></div><b>GH₵ ${s.total}</b></div>`).join(''):"<p>No sales yet</p>";
+}function deleteSale(id){
+  if(confirm('Delete this sale?')){
+    db.collection("sales").doc(id).delete().then(()=>alert('Deleted! ✅'));
+  }
 }
 </script>
 </body>
