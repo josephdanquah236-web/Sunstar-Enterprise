@@ -214,7 +214,6 @@ function editSale(id){
     <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
 
 document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); return '<div class="card"><b>'+s.itemName+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(this.dataset.id)" data-id="'+s.id+'">Edit</button> <button onclick="deleteSale(this.dataset.id)" data-id="'+s.id+'">Delete</button></div>'; }).join('') : '<p>No sales yet</p>';
-document.getElementById('itemsList').innerHTML = items.length ? items.map(i=>{ return '<div class="card"><b>'+i.name+'</b><br>Qty: '+i.qty+' | GH₵ '+i.price+'<br><button onclick="editItem(this.dataset.id)" data-id="'+i.id+'">Edit</button> <button onclick="deleteItem(this.dataset.id)" data-id="'+i.id+'">Delete</button></div>'; }).join('') : '<p>No items yet</p>'; 
  }
  
  </script>
