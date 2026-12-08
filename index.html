@@ -213,7 +213,7 @@ function editSale(id){
     <div class="row"><div><b>${i.name}</b><br><small>${i.cat||''} | Buy GH₵${i.buy} | Sell GH₵${i.sell} | Qty: <b>${i.qty}</b></small></div>
     <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
 
-document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); return '<div class="card"><b>'+s.itemName+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(this.dataset.id)" data-id="'+s.id+'">Edit</button> <button onclick="deleteSale(this.dataset.id)" data-id="'+s.id+'">Delete</button></div>'; }).join('') : '<p>No sales yet</p>';
+document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); return '<div class="card"><b>'+s.Name+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(this.dataset.id)" data-id="'+s.id+'">Edit</button> <button onclick="deleteSale(this.dataset.id)" data-id="'+s.id+'">Delete</button></div>'; }).join('') : '<p>No sales yet</p>';
  }
  
  </script>
