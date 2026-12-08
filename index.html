@@ -163,6 +163,41 @@ function deleteSale(id){
     }
   });
 }
+ function editItem(id){
+  const it = items.find(i=>i.id===id);
+  if(!it) return;
+  const name = prompt('Item name:', it.name);
+  if(name===null) return;
+  const price = prompt('Price (GH₵):', it.price);
+  if(price===null) return;
+  const qty = prompt('Quantity in stock:', it.qty);
+  if(qty===null) return;
+  db.collection('items').doc(id).update({
+    name: name,
+    price: parseFloat(price),
+    qty: parseInt(qty)
+  });
+}
+function editSale(id){
+  const s = sales.find(x=>x.id===id);
+  if(!s) return;
+  const qty = prompt('Quantity sold:', s.qty);
+  if(qty===null) return;
+  const newQty = parseInt(qty);
+  const diff = newQty - s.qty;
+  const it = items.find(i=>i.id===s.itemId);
+  const price = it ? it.price : (s.total / s.qty);
+  db.collection('sales').doc(id).update({
+    qty: newQty,
+    total: newQty * price
+  }).then(()=>{
+    if(s.itemId){
+      db.collection('items').doc(s.itemId).update({
+        qty: firebase.firestore.FieldValue.increment(-diff)
+      });
+    }
+  });
+}
   function render(){
   document.getElementById('dItems').innerText=items.length;
   document.getElementById('dSold').innerText=sales.reduce((a,s)=>a+s.qty,0);
@@ -171,7 +206,7 @@ function deleteSale(id){
 
   document.getElementById('itemList').innerHTML=items.length?items.map(i=>`
     <div class="row"><div><b>${i.name}</b><br><small>${i.cat||''} | Buy GH₵${i.buy} | Sell GH₵${i.sell} | Qty: <b>${i.qty}</b></small></div>
-    <button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
+    <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
 
   document.getElementById('sellItem').innerHTML=items.map(i=>`<option value="${i.id}">${i.name} - GH₵${i.sell} (Qty ${i.qty})</option>`).join('');
 
