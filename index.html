@@ -212,8 +212,7 @@ function editSale(id){
     <div class="row"><div><b>${i.name}</b><br><small>${i.cat||''} | Buy GH₵${i.buy} | Sell GH₵${i.sell} | Qty: <b>${i.qty}</b></small></div>
     <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
 
-document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); return \<div class="card">s.itemName</b><br>Qty:{s.itemName}</b><br>Qty: s.itemName</b><br>Qty:{s.qty} | GH₵ s.total<br><small>{s.total}<br><small>s.total<br><small>{d}</small>
-<button onclick="editSale(' {{IE_1}}${s.id}')">Edit</button> <button onclick="deleteSale('${{/IE_1}}{s.id}')">Delete</button></div>`; }).join('') : '<p>No sales yet</p>';`
+document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); return '<div class="card"><b>'+s.itemName+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(\''+s.id+'\')">Edit</button> <button onclick="deleteSale(\''+s.id+'\')">Delete</button></div>'; }).join('') : '<p>No sales yet</p>';<button onclick="editSale(' {{IE_1}}${s.id}')">Edit</button> <button onclick="deleteSale('${{/IE_1}}{s.id}')">Delete</button></div>`; }).join('') : '<p>No sales yet</p>';`
   document.getElementById('low').innerHTML=items.filter(i=>i.qty<=5).map(i=>`<div>${i.name} - ${i.qty} left</div>`).join('')||"No low stock";
 
 document.getElementById('saleList').innerHTML = sales.length ? sales.map(s=>'<div class="row"><div><b>'+s.name+'</b> x'+s.qty+'<br><small>'+s.customer+' | '+new Date(s.date).toLocaleString()+'</small></div><div>GH₵ '+s.total+' <button onclick="editSale('"+s.id+"')">Edit</button> <button onclick="deleteSale(\''+s.id+'\')">Delete</button></div></div>').join("") : "No sales yet";
