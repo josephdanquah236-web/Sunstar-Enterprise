@@ -214,8 +214,10 @@ let totalCost = sales.reduce((sum,s)=>{
   return sum + (it ? s.qty * it.buy : 0);
 },0);
 let profit = totalSales - totalCost;
-document.getElementById('dCost').innerText = "GH₵ " + totalCost.toFixed(2);
-document.getElementById('dProfit').innerText = "GH₵ " + profit.toFixed(2);
+let cEl = document.getElementById('dCost');
+if(cEl) cEl.innerText = "GH₵ " + totalCost.toFixed(2);
+let pEl = document.getElementById('dProfit');
+if(pEl) pEl.innerText = "GH₵ " + profit.toFixed(2);
   document.getElementById('itemList').innerHTML=items.length?items.map(i=>`
     <div class="row"><div><b>${i.name}</b><br><small>${i.cat||''} | Buy GH₵${i.buy} | Sell GH₵${i.sell} | Qty: <b>${i.qty}</b></small></div>
     <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
