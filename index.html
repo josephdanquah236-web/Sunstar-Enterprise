@@ -209,7 +209,8 @@ function editSale(id){
   document.getElementById('dSold').innerText=sales.reduce((a,s)=>a+s.qty,0);
   document.getElementById('dSales').innerText="GH₵ "+sales.reduce((a,s)=>a+s.total,0).toFixed(2);
   document.getElementById('dStock').innerText="GH₵ "+items.reduce((a,i)=>a+(i.qty*i.buy),0).toFixed(2);
-
+document.getElementById('sellItem').innerHTML='<option value="">-- Select Item --</option>'+items.map((i,idx)=>`<option value="${idx}">${i.name}</option>`).join('');
+    
   document.getElementById('itemList').innerHTML=items.length?items.map(i=>`
     <div class="row"><div><b>${i.name}</b><br><small>${i.cat||''} | Buy GH₵${i.buy} | Sell GH₵${i.sell} | Qty: <b>${i.qty}</b></small></div>
     <button class="del" onclick="editItem('${i.id}')">Edit</button><button class="del" onclick="delItem('${i.id}')">Delete</button></div>`).join(''):"<p>No items yet. Add one.</p>";
