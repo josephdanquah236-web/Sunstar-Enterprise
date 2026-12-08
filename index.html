@@ -163,20 +163,24 @@ function deleteSale(id){
     }
   });
 }
- function editItem(id){
-  const it = items.find(i=>i.id===id);
+function editItem(id){
+  const it = items.find(i=>i.id==id);
   if(!it) return;
-  const name = prompt('Item name:', it.name);
+  const name = prompt('Item name', it.name);
   if(name===null) return;
-  const price = prompt('Price (GH₵):', it.price);
-  if(price===null) return;
-  const qty = prompt('Quantity in stock:', it.qty);
+  const buy = prompt('Buy Price (GH₵)', it.buy);
+  if(buy===null) return;
+  const sell = prompt('Sell Price (GH₵)', it.sell);
+  if(sell===null) return;
+  const qty = prompt('Quantity in stock', it.qty);
   if(qty===null) return;
   db.collection('items').doc(id).update({
     name: name,
-    price: parseFloat(price),
+    buy: parseFloat(buy),
+    sell: parseFloat(sell),
     qty: parseInt(qty)
   });
+}
 }
 function editSale(id){
   const s = sales.find(x=>x.id===id);
