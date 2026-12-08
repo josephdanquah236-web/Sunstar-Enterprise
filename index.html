@@ -203,6 +203,12 @@ function editSale(id){
     }
   });
 }
+    let profitUnlocked=false;
+function unlockProfit(){
+  if(profitUnlocked){profitUnlocked=false;render();return;}
+  let pin=prompt('Enter Boss PIN:');
+  if(pin==='1234'){profitUnlocked=true;render();}else{alert('Wrong PIN!');}
+}
   function render(){
   document.getElementById('dItems').innerText=items.length;
   document.getElementById('dSold').innerText=sales.reduce((a,s)=>a+s.qty,0);
@@ -225,8 +231,7 @@ document.getElementById('sellItem').innerHTML='<option value="">-- Select Item -
   let cEl = document.getElementById('dCost');
   if(cEl) cEl.innerText = "GH₵ " + totalCost.toFixed(2);
   let pEl = document.getElementById('dProfit');
-  if(pEl) pEl.innerText = "GH₵ " + profit.toFixed(2);
-}catch(e){ console.log("Profit error:", e); }
+if(pEl) pEl.innerText = profitUnlocked ? "GH₵ " + profit.toFixed(2) : "GH₵ ••••";}catch(e){ console.log("Profit error:", e); }
     document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); const it = items.find(i=>i.id===s.itemId); const nm = it ? it.name : 'Unknown'; return '<div class="card"><b>'+nm+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(this.dataset.id)" data-id="'+s.id+'">Edit</button> <button onclick="deleteSale(this.dataset.id)" data-id="'+s.id+'">Delete</button></div>'; }).join('') : '<p>No sales yet</p>'; }
         
     
