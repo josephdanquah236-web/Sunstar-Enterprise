@@ -244,6 +244,15 @@ document.getElementById('sellItem').innerHTML='<option value="">-- Select Item -
   let pEl = document.getElementById('dProfit');
 if(pEl) pEl.innerText = profitUnlocked ? "GH₵ " + profit.toFixed(2) : "GH₵ ••••";}catch(e){ console.log("Profit error:", e); }
     document.getElementById('salesList').innerHTML = sales.length ? sales.map(s=>{ const d = new Date(s.date).toLocaleDateString(); const it = items.find(i=>i.id===s.itemId); const nm = it ? it.name : 'Unknown'; return '<div class="card"><b>'+nm+'</b><br>Qty: '+s.qty+' | GH₵ '+s.total+'<br><small>'+d+'</small><br><button onclick="editSale(this.dataset.id)" data-id="'+s.id+'">Edit</button> <button onclick="deleteSale(this.dataset.id)" data-id="'+s.id+'">Delete</button></div>'; }).join('') : '<p>No sales yet</p>'; }
+    let arch = JSON.parse(localStorage.getItem('shopArchive')||'[]');
+if(arch.length){
+  let el = document.getElementById('salesList');
+  el.innerHTML += '<div style="margin-top:15px;font-weight:bold">Saved Days</div>';
+  arch.forEach(a=>{
+    let total = a.sales.reduce((s,x)=>s+((x.price||0)*(x.qty||1)),0);
+    el.innerHTML += `<div class="card"><b>${a.date}</b><br>Total: GH₵ ${total} (${a.sales.length} items)</div>`;
+  });
+}
         
     
  
