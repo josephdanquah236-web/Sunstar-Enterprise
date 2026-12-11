@@ -141,17 +141,18 @@ function filterSell(){
   document.getElementById('sellItem').innerHTML = filtered.map(i=>`<option value="${i.id}">${i.name} - GH₵${i.sell} (Qty ${i.qty})</option>`).join('') || '<option>No item found</option>';
 }function makeSale(){
   console.log("CLICKED MAKE SALE");
-  const id=document.getElementById('sellItem').value;
-  const qty=parseInt(document.getElementById('sellQty').value)||1;
-const item=items.find(i=>String(i.id)===String(id));
+const id=document.getElementById('sellItem').value;
+const qty=parseInt(document.getElementById('sellQty').value)||1;
+const item=items[parseInt(id)];
+const docId=item.id;
   console.log("ITEM:", item, "QTY:", qty);
   console.log("ID:", id, "ALL ITEMS:", items);
   if(!item) return alert("Select item");
   if(qty>item.qty) return alert("Not enough stock! Available: "+item.qty);
   const total=item.sell*qty;
-  db.collection("items").doc(id).update({qty:item.qty-qty});
+db.collection("items").doc(docId).update({qty:item.qty-qty});
   db.collection("sales").add({
-    itemId:id, name:item.name, qty:qty, price:item.sell, total:total,
+    itemId:docId, name:item.name, qty:qty, price:item.sell, total:total,
     customer:document.getElementById('cust').value||"Walk-in",
     date:Date.now()
   }).then(()=>{ alert("Sale recorded! GH₵ "+total); document.getElementById('cust').value=""; });
