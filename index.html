@@ -140,6 +140,7 @@ function filterSell(){
   const filtered = items.filter(i=>i.name.toLowerCase().includes(q));
   document.getElementById('sellItem').innerHTML = filtered.map(i=>`<option value="${i.id}">${i.name} - GH₵${i.sell} (Qty ${i.qty})</option>`).join('') || '<option>No item found</option>';
 }function makeSale(){
+  console.log("CLICKED MAKE SALE");
   const id=document.getElementById('sellItem').value;
   const qty=parseInt(document.getElementById('sellQty').value)||1;
 const item=items.find(i=>String(i.id)===String(id));
