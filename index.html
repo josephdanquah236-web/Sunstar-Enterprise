@@ -144,6 +144,7 @@ function filterSell(){
   const id=document.getElementById('sellItem').value;
   const qty=parseInt(document.getElementById('sellQty').value)||1;
 const item=items.find(i=>String(i.id)===String(id));
+  console.log("ITEM:", item, "QTY:", qty);
   if(!item) return alert("Select item");
   if(qty>item.qty) return alert("Not enough stock! Available: "+item.qty);
   const total=item.sell*qty;
