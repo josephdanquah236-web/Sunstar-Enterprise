@@ -105,10 +105,12 @@ db.collection("items").onSnapshot(snap=>{
   document.getElementById('status').style.color="#f87171";
 });
 
-db.collection("sales").orderBy("date","desc").onSnapshot(snap=>{
-  sales = snap.docs.map(d=>({id:d.id,...d.data()}));
+db.collection("sales").onSnapshot(snap=>{
+  sales = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  sales.sort((a,b)=>b.date - a.date);
   render();
 });
+ 
 
 function show(id,btn){
   ['dash','items','sell','history'].forEach(x=>document.getElementById(x).classList.add('hidden'));
