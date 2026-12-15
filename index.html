@@ -219,15 +219,20 @@ function unlockProfit(){
   let pin=prompt('Enter Boss PIN:');
   if(pin==='1234'){profitUnlocked=true;render();}else{alert('Wrong PIN!');}
 }
-    function closeDay(){
-  if(!profitUnlocked){ let pin=prompt('Enter Boss PIN:'); if(pin!=='1234'){alert('Wrong PIN!');return;} profitUnlocked=true; }
-  if(!confirm('Close today? Today sales will be saved with date, new day will start.')) return;
+   async function closeDay(){
+  if(profitUnlocked){ let pin=prompt("Enter Boss PIN:"); if(pin!="1234"){alert("Wrong PIN!");return;} profitUnlocked=true; }
+  if(!confirm("Close today? Today sales will be saved with date, new day will start.")) return;
   let archive = JSON.parse(localStorage.getItem('shopArchive')||'[]');
-  archive.push({date:new Date().toLocaleString('en-GB'), sales:sales});
+  archive.push({date:new Date().toLocaleDateString('en-GB'), sales:sales});
   localStorage.setItem('shopArchive', JSON.stringify(archive));
-  sales.length = 0;
+  // Delete sales from Firebase so they won't come back on refresh
+  for(let s of sales){
+    await db.collection("sales").doc(s.id).delete();
+  }
+  sales = [];
   render();
-  alert('Done! Day saved. New day started.');
+  alert("Done! Day saved. New day started.");
+}
 }
   function render(){
   document.getElementById('dItems').innerText=items.length;
