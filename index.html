@@ -233,7 +233,6 @@ function unlockProfit(){
   render();
   alert("Done! Day saved. New day started.");
 }
-}
   function render(){
   document.getElementById('dItems').innerText=items.length;
   document.getElementById('dSold').innerText=sales.reduce((a,s)=>a+s.qty,0);
