@@ -308,3 +308,97 @@ if(typeof _origRender === 'function'){
 }
 window.addEventListener('load', showSavedDays);
 </script>
+<script>
+function showSavedDays(){
+  try{
+    let arch = JSON.parse(localStorage.getItem('shopArchive')||'[]');
+    let el = document.getElementById('saleList');
+    if(el && arch.length){
+      el.querySelectorAll('.saved-day-card,.saved-days-header').forEach(c=>c.remove());
+      el.innerHTML += '<div class="saved-days-header" style="margin-top:15px;font-weight:bold">Saved Days</div>';
+      arch.forEach((a,idx)=>{
+        let total = (a.sales||[]).reduce((sum,x)=>sum+(x.price||0)*(x.qty||1),0);
+        el.innerHTML += `<div class="card saved-day-card"><b>${a.date}</b><br>Total: GH₵ ${total} (${(a.sales||[]).length} items) <button onclick="deleteSavedDay(${idx})" style="float:right;background:#c0392b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer">Delete</button></div>`;
+      });
+    }
+  }catch(e){ console.log('showSavedDays error', e); }
+}
+function deleteSavedDay(idx){
+  if(!confirm('Delete this saved day?')) return;
+  let arch = JSON.parse(localStorage.getItem('shopArchive')||'[]');
+  arch.splice(idx,1);
+  localStorage.setItem('shopArchive', JSON.stringify(arch));
+  showSavedDays();
+}
+window.deleteSavedDay = deleteSavedDay;
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function isTodayExp(e){ return e.dateISO ? e.dateISO===todayKey() : e.date===new Date().toLocaleDateString(); }
+function updateDashboardNet(){
+  try{
+    let todayStr = new Date().toDateString();
+    let sales = JSON.parse(localStorage.getItem('sunstar_sales')||'[]');
+    let todaySales = sales.filter(s=>new Date(s.date).toDateString()===todayStr).reduce((sum,s)=>sum+(s.price||0)*(s.qty||1),0);
+    let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
+    let todayExp = exps.filter(isTodayExp).reduce((s,e)=>s+(e.amount||0),0);
+    let net = todaySales - todayExp;
+    let label = [...document.querySelectorAll('*')].find(e=>e.children.length===0 && e.textContent.trim()==='Today Sales');
+    if(!label) return;
+    let card = label.closest('.card') || label.parentElement;
+    let parent = card.parentElement;
+    let expCard = document.getElementById('todayExpCard');
+    if(!expCard){
+      expCard = document.createElement('div');
+      expCard.id = 'todayExpCard';
+      expCard.className = 'card';
+      parent.insertBefore(expCard, card.nextSibling);
+    }
+    expCard.innerHTML = `<div>Today's Expenses</div><div style="font-size:20px;font-weight:bold">GH₵ ${todayExp.toFixed(2)}</div>`;
+    let netCard = document.getElementById('netSalesCard');
+    if(!netCard){
+      netCard = document.createElement('div');
+      netCard.id = 'netSalesCard';
+      netCard.className = 'card';
+      parent.insertBefore(netCard, expCard.nextSibling);
+    }
+    netCard.innerHTML = `<div>Net Sales</div><div style="font-size:20px;font-weight:bold">GH₵ ${net.toFixed(2)}</div>`;
+  }catch(e){ console.log('updateDashboardNet error', e); }
+}
+function renderExpenses(){
+  let wrap = document.getElementById('expenseCard');
+  if(!wrap){
+    wrap = document.createElement('div');
+    wrap.id = 'expenseCard';
+    wrap.className = 'card';
+    wrap.style.marginTop = '15px';
+    let sl = document.getElementById('saleList');
+    let host = sl ? (sl.closest('.card') ? sl.closest('.card').parentNode : sl.parentNode) : document.body;
+    host.appendChild(wrap);
+  }
+  let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
+  let total = exps.reduce((s,e)=>s+(e.amount||0),0);
+  wrap.innerHTML = `<h3>Expenses</h3><input id="expDesc" placeholder="Description (e.g. Transport)" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px"><input id="expAmt" type="number" placeholder="Amount GH₵" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px"><button onclick="addExpense()" style="width:100%;padding:10px;background:#c0392b;color:#fff;border:none;border-radius:8px;cursor:pointer">Add Expense</button><div style="margin-top:10px;font-weight:bold">Total Expenses: GH₵ ${total.toFixed(2)}</div>` + exps.map((e,i)=>`<div class="card" style="margin-top:8px"><b>${e.desc}</b> — GH₵ ${e.amount} <small>${e.date}</small> <button onclick="deleteExpense(${i})" style="float:right;background:#c0392b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer">Delete</button></div>`).join('');
+}
+window.addExpense = function(){
+  let d = document.getElementById('expDesc').value.trim();
+  let a = parseFloat(document.getElementById('expAmt').value);
+  if(!d || !a || a<=0){ alert('Enter description and amount'); return; }
+  let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
+  exps.unshift({desc:d, amount:a, date:new Date().toLocaleDateString(), dateISO:todayKey()});
+  localStorage.setItem('shopExpenses', JSON.stringify(exps));
+  renderExpenses();
+  updateDashboardNet();
+};
+window.deleteExpense = function(i){
+  if(!confirm('Delete this expense?')) return;
+  let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
+  exps.splice(i,1);
+  localStorage.setItem('shopExpenses', JSON.stringify(exps));
+  renderExpenses();
+  updateDashboardNet();
+};
+let _origRender = window.render;
+if(typeof _origRender === 'function'){
+  window.render = function(){ _origRender(); showSavedDays(); updateDashboardNet(); };
+}
+window.addEventListener('load', function(){ showSavedDays(); renderExpenses(); updateDashboardNet(); });
+</script>
