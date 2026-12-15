@@ -312,7 +312,7 @@ function updateDashboardNet(){
     let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
     let todayExp = exps.filter(isTodayExp).reduce((s,e)=>s+(e.amount||0),0);
     let net = todaySales - todayExp;
-let label = [...document.querySelectorAll('*')].find(e=>e.children.length===0 && e.textContent.trim().toLowerCase()==='total sales');
+let label = [...document.querySelectorAll('*')].find(e=>e.textContent.trim().toLowerCase()==='total sales');
     if(!label) return;
     let card = label.closest('.card') || label.parentElement;
     let parent = card.parentElement;
