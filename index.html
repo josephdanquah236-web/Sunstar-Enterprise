@@ -302,35 +302,6 @@ function deleteSavedDay(idx){
   showSavedDays();
 }
 window.deleteSavedDay = deleteSavedDay;
-let _origRender = window.render;
-if(typeof _origRender === 'function'){
-  window.render = function(){ _origRender(); showSavedDays(); };
-}
-window.addEventListener('load', showSavedDays);
-</script>
-<script>
-function showSavedDays(){
-  try{
-    let arch = JSON.parse(localStorage.getItem('shopArchive')||'[]');
-    let el = document.getElementById('saleList');
-    if(el && arch.length){
-      el.querySelectorAll('.saved-day-card,.saved-days-header').forEach(c=>c.remove());
-      el.innerHTML += '<div class="saved-days-header" style="margin-top:15px;font-weight:bold">Saved Days</div>';
-      arch.forEach((a,idx)=>{
-        let total = (a.sales||[]).reduce((sum,x)=>sum+(x.price||0)*(x.qty||1),0);
-        el.innerHTML += `<div class="card saved-day-card"><b>${a.date}</b><br>Total: GH₵ ${total} (${(a.sales||[]).length} items) <button onclick="deleteSavedDay(${idx})" style="float:right;background:#c0392b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer">Delete</button></div>`;
-      });
-    }
-  }catch(e){ console.log('showSavedDays error', e); }
-}
-function deleteSavedDay(idx){
-  if(!confirm('Delete this saved day?')) return;
-  let arch = JSON.parse(localStorage.getItem('shopArchive')||'[]');
-  arch.splice(idx,1);
-  localStorage.setItem('shopArchive', JSON.stringify(arch));
-  showSavedDays();
-}
-window.deleteSavedDay = deleteSavedDay;
 function todayKey(){ return new Date().toISOString().slice(0,10); }
 function isTodayExp(e){ return e.dateISO ? e.dateISO===todayKey() : e.date===new Date().toLocaleDateString(); }
 function updateDashboardNet(){
