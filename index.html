@@ -308,10 +308,10 @@ function updateDashboardNet(){
   try{
     let todayStr = new Date().toDateString();
     let sales = JSON.parse(localStorage.getItem('sunstar_sales')||'[]');
-let todaySales = sales.filter(s=>new Date(s.date).toDateString()===todayStr).reduce((sum,s)=>sum+(s.total||0),0);
+let todaySales = sales.reduce((sum,s)=>sum+(s.total||0),0);
     let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
-    let todayExp = exps.filter(isTodayExp).reduce((s,e)=>s+(e.amount||0),0);
-let net = todaySales - todayExp;
+let todayExp = exps.reduce((s,e)=>s+(e.amount||0),0);
+    let net = todaySales - todayExp;
     let label = [...document.querySelectorAll('*')].find(e=>e.textContent.trim().toLowerCase().startsWith('total sales'));
     if(!label) return;
 let card = label;
