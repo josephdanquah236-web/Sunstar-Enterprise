@@ -308,7 +308,7 @@ function updateDashboardNet(){
   try{
     let todayStr = new Date().toDateString();
     let sales = JSON.parse(localStorage.getItem('sunstar_sales')||'[]');
-    let todaySales = sales.filter(s=>new Date(s.date).toDateString()===todayStr).reduce((sum,s)=>sum+(s.price||0)*(s.qty||1),0);
+let todaySales = sales.filter(s=>new Date(s.date).toDateString()===todayStr).reduce((sum,s)=>sum+(s.total||0),0);
     let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
     let todayExp = exps.filter(isTodayExp).reduce((s,e)=>s+(e.amount||0),0);
     let net = todaySales - todayExp;
