@@ -307,10 +307,7 @@ function isTodayExp(e){ return e.dateISO ? e.dateISO===todayKey() : e.date===new
 function updateDashboardNet(){
   try{
     let todayStr = new Date().toDateString();
-let sales = JSON.parse(localStorage.getItem('shopSales')||'[]');
-    let todaySales = sales.reduce((sum,s)=>sum+(s.total||0),0);
-    let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
-let todayExp = exps.reduce((s,e)=>s+(e.amount||0),0);
+let todayExp = expenses.reduce((s,e)=>s+(e.amount||0),0);
     let net = todaySales - todayExp;
     let label = [...document.querySelectorAll('*')].find(e=>e.textContent.trim().toLowerCase().startsWith(''));
     if(!label) return;
