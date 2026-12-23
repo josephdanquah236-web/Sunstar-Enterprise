@@ -343,7 +343,7 @@ function renderExpenses(){
     wrap.id = 'expenseCard';
     wrap.className = 'card';
     wrap.style.marginTop = '15px';
-    let sl = document.getElementById('saleList');
+    let sl = document.getElementById('dash');
     let host = sl ? (sl.closest('.card') ? sl.closest('.card').parentNode : sl.parentNode) : document.body;
     host.appendChild(wrap);
   }
