@@ -310,7 +310,6 @@ function updateDashboardNet(){
 let todaySales = sales.reduce((sum,s)=>sum+(s.total||0),0);
 let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
 let todayExp = exps.reduce((s,e)=>s+(e.amount||0),0);
-let net = todaySales - todayExp;
     let label = [...document.querySelectorAll('*')].find(e=>e.textContent.trim().toLowerCase().startsWith(''));
     if(!label) return;
 let card = label;
