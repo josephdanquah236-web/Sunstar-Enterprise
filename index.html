@@ -343,11 +343,12 @@ function renderExpenses(){
     wrap.id = 'expenseCard';
     wrap.className = 'card';
     wrap.style.marginTop = '15px';
+    let exps=JSON.parse(localStorage.getItem('shopExpenses')||'[]');wrap.innerHTML='<b>Expenses</b><div style="display:flex;gap:8px;margin-top:8px"><input id="expDesc" placeholder="Description"><input id="expAmt" type="number" placeholder="Amount"><button onclick="addExpense()">Add Expense</button></div><div id="expList">'+exps.map((e,i)=>'<div>'+e.desc+' - GH₵'+e.amt+' <button onclick="delExpense('+i+')">x</button></div>').join('')+'</div>';
     let sl = document.getElementById('dash');
     let host = sl ? (sl.closest('.card') ? sl.closest('.card').parentNode : sl.parentNode) : document.body;
     host.appendChild(wrap);
   }
-  let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
+let exps=[];try{exps=JSON.parse(localStorage.getItem('shopExpenses')||'[]');}catch(e){exps=[];}
   let total = exps.reduce((s,e)=>s+(e.amount||0),0);
   wrap.innerHTML = `<h3>Expenses</h3><input id="expDesc" placeholder="Description (e.g. Transport)" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px"><input id="expAmt" type="number" placeholder="Amount GH₵" style="width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px"><button onclick="addExpense()" style="width:100%;padding:10px;background:#c0392b;color:#fff;border:none;border-radius:8px;cursor:pointer">Add Expense</button><div style="margin-top:10px;font-weight:bold">Total Expenses: GH₵ ${total.toFixed(2)}</div>` + exps.map((e,i)=>`<div class="card" style="margin-top:8px"><b>${e.desc}</b> — GH₵ ${e.amount} <small>${e.date}</small> <button onclick="deleteExpense(${i})" style="float:right;background:#c0392b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer">Delete</button></div>`).join('');
 }
