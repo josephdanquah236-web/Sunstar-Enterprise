@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUNSTAR ENTERPRISE</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>up
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a}
 header{background:#0f172a;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
@@ -333,6 +333,7 @@ if(document.getElementById('dNet')) document.getElementById('dNet').textContent=
       parent.insertBefore(netCard, expCard.nextSibling);
     }
     netCard.innerHTML = `<div>Net Sales</div><div style="font-size:20px;font-weight:bold">GH₵ ${net.toFixed(2)}</div>`;
+ if(netCard)netCard.lastElementChild.textContent='GH¢ '+net.toFixed(2);if(expCard)expCard.lastElementChild.textContent='GH¢ '+todayExp.toFixed(2);
   }catch(e){ console.log('updateDashboardNet error', e); }
 }
 function renderExpenses(){
