@@ -310,9 +310,9 @@ function updateDashboardNet(){
 let todaySales = sales.reduce((sum,s)=>sum+(s.total||0),0);
 let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
 let todayExp = exps.reduce((s,e)=>s+(e.amount||0),0);
-    let label = [...document.querySelectorAll('*')].find(e=>e.textContent.trim().toLowerCase().startsWith(''));
+let label=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim().toLowerCase()==='today sales');
     if(!label) return;
-let card = label;
+let card=label.closest('.card')||label;
     let parent = card.parentElement;
     let expCard = document.getElementById('todayExpCard');
     if(!expCard){
@@ -325,8 +325,9 @@ let card = label;
 let todayDiscount = sales.reduce((s,x)=>s+((x.discount||x.disc||x.discountAmt||0)),0);
 let net = todaySales - todayDiscount - todayExp;
 if(document.getElementById('dExpenses')) document.getElementById('dExpenses').textContent='GH¢ '+todayExp.toFixed(2);
-if(document.getElementById('dNet')) document.getElementById('dNet').textContent='GH¢ '+net.toFixed(2);
-    if(!netCard){
+let netCard=document.getElementById('netSalesCard');
+    if(document.getElementById('dNet')) document.getElementById('dNet').textContent='GH¢ '+net.toFixed(2);
+if(!netCard){
       netCard = document.createElement('div');
       netCard.id = 'netSalesCard';
       netCard.className = 'card';
