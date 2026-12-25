@@ -311,8 +311,8 @@ let todaySales = sales.reduce((sum,s)=>sum+(s.total||0),0);
 let exps = JSON.parse(localStorage.getItem('shopExpenses')||'[]');
 let todayExp = exps.reduce((s,e)=>s+(e.amount||0),0);
 let label=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim().toLowerCase()==='today sales');
-    if(!label) return;
-let card=label.closest('.card')||label;
+if(!label){let f=t=>{let e=[...document.querySelectorAll('*')].find(x=>x.children.length===0&&x.textContent.trim().toLowerCase()===t);return e?e.parentElement:null};let ec=f('expenses'),nc=f('net sales');if(ec)ec.lastElementChild.textContent='GH¢ '+todayExp.toFixed(2);if(nc)nc.lastElementChild.textContent='GH¢ '+(todaySales-todayExp).toFixed(2);return;}
+    let card=label.closest('.card')||label;
     let parent = card.parentElement;
     let expCard = document.getElementById('todayExpCard');
     if(!expCard){
